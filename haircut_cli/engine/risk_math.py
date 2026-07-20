@@ -24,6 +24,8 @@ class PoolSnapshot:
     duration_years: float
     daily_nav_returns: tuple[float, ...] = ()
     holder_balances: tuple[float, ...] = ()
+    var_observation_count: int = 0
+    var_min_observations: int = 20
     mint_24h: float | None = None
     burn_24h: float | None = None
     liquidity_ratio_history: tuple[float, ...] = ()
@@ -42,6 +44,7 @@ class PoolMetrics:
     liquidity_ratio: float
     dynamic_haircut: float
     var_1d: float | None
+    var_status: str
     hhi_liquidity: float | None
     duration_years: float
     source_notes: str
@@ -152,6 +155,14 @@ def compute_pool_metrics(snapshot: PoolSnapshot) -> PoolMetrics:
 
     ratio = liquidity_ratio(snapshot.available_liquidity, snapshot.total_liquidity)
     var = parametric_var_1d(snapshot.daily_nav_returns)
+    var_status = (
+        "ok"
+        if var is not None
+        else (
+            "insufficient history "
+            f"({snapshot.var_observation_count}/{snapshot.var_min_observations})"
+        )
+    )
     hhi = (
         hhi_liquidity_concentration(snapshot.holder_balances)
         if snapshot.holder_balances
@@ -170,6 +181,7 @@ def compute_pool_metrics(snapshot: PoolSnapshot) -> PoolMetrics:
             snapshot.duration_years,
         ),
         var_1d=var,
+        var_status=var_status,
         hhi_liquidity=hhi,
         duration_years=snapshot.duration_years,
         source_notes=snapshot.source_notes,

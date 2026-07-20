@@ -55,5 +55,8 @@ target-version = "py311"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
-addopts = "--cov=haircut_cli.engine --cov-report=term-missing"
+addopts = "-m 'not live' --cov=haircut_cli.engine --cov-report=term-missing"
 testpaths = ["tests"]
+markers = [
+  "live: hits real RPC or GraphQL endpoints; excluded from default CI",
+]

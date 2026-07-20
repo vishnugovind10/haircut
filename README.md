@@ -2,7 +2,8 @@
 
 An open-source terminal for quantifying liquidity and redemption risk in
 tokenized RWA pools: dynamic haircuts, on-chain VaR, and LP concentration,
-computed from demo fixtures or generic ERC-4626 vault state.
+computed from demo fixtures, generic ERC-4626 vault state, and verified
+protocol-specific adapters.
 
 ![Haircut demo terminal](docs/tui-demo.svg)
 
@@ -12,23 +13,27 @@ computed from demo fixtures or generic ERC-4626 vault state.
 | --- | --- |
 | Demo mode | Working. Uses synthetic fixture pools in `fixtures/demo_pools.json`. |
 | Risk math | Working. Pure functions tested against hand-computed fixtures. |
-| Live mode | Working for generic ERC-4626 `totalSupply`, `totalAssets`, and `maxRedeem(address)` through Multicall3. |
-| VaR history | Demo/config-provided only. Live mode does not yet build historical NAV series. |
-| HHI concentration | Demo fixture only. Generic RPC live mode has no holder indexer. |
-| Protocol adapters | Roadmap only for Ondo, Centrifuge, and Maple. |
+| Generic ERC-4626 live mode | Working for `totalSupply`, `totalAssets`, and `maxRedeem(address)` through Multicall3. |
+| Centrifuge adapter | Live. Uses the public Centrifuge GraphQL API for token price, issuance, redeem queue pressure, and HHI from token positions. |
+| Maple adapter | Live haircut. Reads syrupUSDC ERC-4626 state and WithdrawalManagerQueue state from Ethereum RPC. HHI unavailable. |
+| Ondo adapter | Live partial haircut. Reads USDY supply and oracle price from Ethereum RPC; liquidity term uses a documented proxy ratio. HHI structurally unavailable. |
+| Live VaR | Real only after the local SQLite store has 20 daily observations. Cold starts show `insufficient history (n/20)`. |
 
 Local verification on 2026-07-20:
 
 ```text
 python -m pytest --cov-fail-under=90
-21 passed, 1 warning
-engine coverage: 99.33%
+26 passed, 3 deselected, 1 warning
+engine coverage: 94.23%
 
 python -m ruff check .
 All checks passed.
 
 python -m black --check .
 15 files would be left unchanged.
+
+python -m pytest -m live tests/live -q
+3 passed, 1 warning
 ```
 
 ## Quickstart
@@ -59,8 +64,16 @@ Live generic ERC-4626 mode:
 haircut --rpc https://ethereum.publicnode.com --config examples/pools.example.json
 ```
 
+Protocol adapters:
+
+```bash
+haircut --protocol centrifuge
+haircut --protocol maple --rpc https://ethereum.publicnode.com
+haircut --protocol ondo --rpc https://ethereum.publicnode.com
+```
+
 The screen header always shows either `DATA SOURCE: DEMO DATA` or
-`DATA SOURCE: LIVE - <rpc host>`.
+`DATA SOURCE: LIVE - <protocol>`.
 
 ## Metrics
 
@@ -76,15 +89,16 @@ These defaults are illustrative, not calibrated against observed RWA loss data.
 On-chain VaR, parametric 1-day
 VaR_gamma = mu_dNAV - z_gamma * sigma_dNAV * sqrt(dt)
 
-The function accepts a daily NAV return series. In Phase 1, demo mode uses
-synthetic fixture history and live mode uses only config-provided history.
-Haircut does not yet estimate historical NAV returns from chain data.
+The function accepts a daily NAV return series. Live protocol adapters record
+NAV into a local SQLite store and compute VaR only after 20 daily observations.
+Before that threshold, the UI reports insufficient history.
 
 HHI liquidity concentration
 HHI_L = sum((S_i / S_total)^2)
 
 Real holder balances require an indexer, subgraph, or Transfer event scan.
-Phase 1 generic RPC live mode does not compute live holder concentration.
+Centrifuge live mode computes HHI from public `tokenInstancePositions`; Maple
+and Ondo do not currently ship live HHI.
 ```
 
 ## Architecture
@@ -97,8 +111,8 @@ Phase 1 generic RPC live mode does not compute live holder concentration.
           +--------------+---------------+
           |                              |
 +---------v----------+        +----------v----------+
-| Demo fixture source |        | ERC-4626 RPC source |
-| fixtures/*.json     |        | Web3 + Multicall3   |
+| Demo fixture source |        | Live protocol source |
+| fixtures/*.json     |        | RPC / GraphQL        |
 +---------+----------+        +----------+----------+
           |                              |
           +--------------+---------------+
@@ -119,6 +133,9 @@ Phase 1 generic RPC live mode does not compute live holder concentration.
 ```text
 haircut --demo
 haircut --rpc <url> --config pools.json
+haircut --protocol centrifuge
+haircut --protocol maple --rpc <url>
+haircut --protocol ondo --rpc <url>
 haircut --demo --export json --output exports
 haircut --demo --print-table
 ```
@@ -132,8 +149,8 @@ Keybindings in the TUI:
 ## Repository Scope
 
 Haircut is meant to be a credible baseline for RWA risk analytics, not a claim
-that every RWA protocol is already integrated. The shipped live adapter is
-generic ERC-4626 only. Protocol-specific adapters are tracked in the roadmap
-and GitHub issues once their deployed ABIs and mechanics are verified.
+that every RWA protocol is fully solved. Centrifuge HHI is live because a public
+position indexer is available. Maple HHI and Ondo HHI remain unavailable for the
+reasons stated in `LIMITATIONS.md`.
 
 See `LIMITATIONS.md` before using output in institutional material.

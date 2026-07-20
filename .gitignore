@@ -10,4 +10,5 @@ build/
 dist/
 exports/
 exports*/
+.haircut*.db
 htmlcov/

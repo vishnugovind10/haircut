@@ -9,7 +9,14 @@ from pathlib import Path
 from rich.console import Console
 
 from haircut_cli.app import HaircutApp
+from haircut_cli.engine.adapters.centrifuge import (
+    CentrifugeAdapter,
+    CentrifugeConfig,
+)
+from haircut_cli.engine.adapters.maple import MapleAdapter
+from haircut_cli.engine.adapters.ondo import OndoAdapter
 from haircut_cli.engine.demo_source import load_demo_pools
+from haircut_cli.engine.history_store import HistoryStore
 from haircut_cli.engine.risk_math import compute_metric_table
 from haircut_cli.engine.rpc_client import (
     ERC4626MulticallReader,
@@ -29,6 +36,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--rpc", help="RPC URL for generic ERC-4626 live mode.")
     parser.add_argument("--config", type=Path, help="JSON config of live vaults.")
     parser.add_argument(
+        "--protocol",
+        choices=["erc4626", "centrifuge", "maple", "ondo"],
+        default="erc4626",
+        help="Live adapter to use.",
+    )
+    parser.add_argument(
+        "--centrifuge-token-id",
+        help="Centrifuge token id for --protocol centrifuge.",
+    )
+    parser.add_argument(
+        "--history-db",
+        type=Path,
+        help="SQLite path for live NAV history. Defaults to ~/.haircut/history.db.",
+    )
+    parser.add_argument(
         "--export", choices=["json", "csv", "both"], help="Export and exit."
     )
     parser.add_argument(
@@ -41,6 +63,31 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def load_source(args: argparse.Namespace):
+    history = (
+        HistoryStore(args.history_db)
+        if args.rpc or args.protocol != "erc4626"
+        else None
+    )
+
+    if args.protocol == "centrifuge":
+        adapter = CentrifugeAdapter(history=history)
+        config = CentrifugeConfig(
+            token_id=args.centrifuge_token_id or CentrifugeConfig().token_id
+        )
+        return lambda: [adapter.fetch_snapshot(config)], "LIVE - Centrifuge"
+
+    if args.protocol == "maple":
+        if not args.rpc:
+            raise SystemExit("--rpc is required with --protocol maple")
+        adapter = MapleAdapter(args.rpc, history=history)
+        return lambda: [adapter.fetch_snapshot()], "LIVE - Maple"
+
+    if args.protocol == "ondo":
+        if not args.rpc:
+            raise SystemExit("--rpc is required with --protocol ondo")
+        adapter = OndoAdapter(args.rpc, history=history)
+        return lambda: [adapter.fetch_snapshot()], "LIVE - Ondo (partial)"
+
     if args.rpc:
         if args.config is None:
             raise SystemExit("--config is required with --rpc")

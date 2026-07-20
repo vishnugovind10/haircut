@@ -1,0 +1,45 @@
+{
+  "token": {
+    "id": "0x00010000000000030000000000000001",
+    "poolId": "281474976710659",
+    "name": "JAAA deRWA",
+    "symbol": "deJAAA",
+    "decimals": 18,
+    "totalIssuance": "7659576564792440509925104",
+    "tokenPrice": "1039927112004180000",
+    "tokenPriceComputedAt": "1784289600000",
+    "pool": {
+      "name": "JAAA deRWA",
+      "currency": "840",
+      "decimals": 18,
+      "isActive": true
+    }
+  },
+  "epochOutstandingRedeems": {
+    "totalCount": 0,
+    "items": []
+  },
+  "tokenInstancePositions": {
+    "totalCount": 3,
+    "items": [
+      {
+        "accountAddress": "0x14fe3f2889cd05977ad4e2508e44cb0f3d7f56bb",
+        "balance": "2355000000000000000",
+        "tokenId": "0x00010000000000030000000000000001",
+        "updatedAt": "1784006387000"
+      },
+      {
+        "accountAddress": "0x490b0d0ef365cb949b9e9f5656b9301048d2b474",
+        "balance": "561426004131000000000001",
+        "tokenId": "0x00010000000000030000000000000001",
+        "updatedAt": "1782601859000"
+      },
+      {
+        "accountAddress": "0x665ec2ceb9996e7e130a095ca36956aab8a71703",
+        "balance": "4865532551953553142825366",
+        "tokenId": "0x00010000000000030000000000000001",
+        "updatedAt": "1778527331000"
+      }
+    ]
+  }
+}

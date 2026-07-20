@@ -1,22 +1,21 @@
 # Roadmap
 
-## Verified Protocol Adapters
+## Protocol Refinement
 
-- Ondo USDY/OUSG adapter: confirm deployed contract addresses against
-  Etherscan, confirm whether `totalSupply` and oracle price behavior match
-  generic ERC-4626 assumptions, then add fixture-vs-live parity tests.
-- Centrifuge V3 pool adapter: confirm the V3 pool ABI, model epoch-based
-  redemption queues, and avoid treating `maxRedeem` as immediate liquidity
-  unless verified.
-- Maple pool adapter: confirm SYRUP pool ABI, lockup and cooldown mechanics,
-  and map those mechanics into the liquidity-ratio denominator.
+- Ondo per-pool liquidity proxy refinement: identify any issuer-published or
+  contract-readable redemption liquidity signal that can replace the documented
+  USDY proxy ratio.
+- Maple HHI source: verify whether Maple's public API exposes LP-level balances
+  for syrupUSDC. If only aggregate pool data is exposed, keep HHI unavailable.
+- Expand Centrifuge coverage beyond the default deJAAA token once additional
+  active pool/token pairs are verified through the public API.
 
 ## Data and Alerts
 
-- Add SQLite storage for historical NAV snapshots so VaR can use real observed
-  series instead of fixture or config-provided returns.
+- Expand backfill sources for real dated NAV history. Do not synthesize
+  backfill data.
 - Add webhook alerting for liquidity-ratio or haircut threshold breaches.
-- Explore a Rust `ratatui`/`ethers-rs` port once the Python metric model and
+- Explore a Rust `ratatui`/`ethers-rs` port once the Python risk engine and
   adapter boundaries are stable.
 
 ## Contributor-Friendly Tasks

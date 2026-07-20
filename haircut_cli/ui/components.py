@@ -14,6 +14,14 @@ def pct(value: float | None) -> str:
     return f"{value * 100:,.2f}%"
 
 
+def var_text(value: float | None, status: str) -> str:
+    if value is not None:
+        return pct(value)
+    if status.startswith("insufficient history"):
+        return status.replace("insufficient history ", "insuff ")
+    return "n/a"
+
+
 def amount(value: float | None) -> str:
     if value is None:
         return "n/a"
@@ -41,7 +49,7 @@ def overview_table(metrics: list[PoolMetrics]) -> Table:
             amount(row.burn_24h),
             pct(row.liquidity_ratio),
             pct(row.dynamic_haircut),
-            pct(row.var_1d),
+            var_text(row.var_1d, row.var_status),
             f"{row.hhi_liquidity:.3f}" if row.hhi_liquidity is not None else "n/a",
         )
     return table
@@ -76,7 +84,7 @@ def detail_table(snapshot: PoolSnapshot, metric: PoolMetrics) -> Table:
     table.add_row("Weighted duration", f"{snapshot.duration_years:.2f} years")
     table.add_row("Liquidity ratio", pct(metric.liquidity_ratio))
     table.add_row("Dynamic haircut", pct(metric.dynamic_haircut))
-    table.add_row("1d parametric VaR", pct(metric.var_1d))
+    table.add_row("1d parametric VaR", var_text(metric.var_1d, metric.var_status))
     table.add_row(
         "HHI liquidity concentration",
         f"{metric.hhi_liquidity:.3f}" if metric.hhi_liquidity is not None else "n/a",
