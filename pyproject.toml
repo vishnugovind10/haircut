@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "haircut-cli"
+version = "0.1.0"
+description = "Terminal risk metrics for tokenized RWA pools."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Vishnu Govind" }]
+keywords = [
+  "rwa",
+  "defi",
+  "risk",
+  "tokenization",
+  "erc4626",
+  "textual",
+]
+dependencies = [
+  "rich>=13.7,<14",
+  "textual>=0.86,<1",
+  "web3>=6.20",
+  "eth-abi>=5.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "black>=24.8",
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=5.0",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+haircut = "haircut_cli.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["haircut_cli*"]
+
+[tool.setuptools.package-data]
+haircut_cli = ["py.typed"]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+addopts = "--cov=haircut_cli.engine --cov-report=term-missing"
+testpaths = ["tests"]

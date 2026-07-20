@@ -1,0 +1,74 @@
+{
+  "pools": [
+    {
+      "label": "Tokenized T-Bill Vault A",
+      "asset": "USDC",
+      "nav": 48250000,
+      "total_supply": 48120000,
+      "available_liquidity": 8200000,
+      "total_liquidity": 48250000,
+      "duration_years": 0.42,
+      "daily_nav_returns": [0.00012, 0.00008, 0.00010, 0.00011, 0.00009, 0.00013, 0.00007],
+      "holder_balances": [11000000, 8200000, 7600000, 6400000, 5200000, 9800000],
+      "mint_24h": 1200000,
+      "burn_24h": 350000,
+      "liquidity_ratio_history": [0.22, 0.20, 0.18, 0.19, 0.17, 0.16, 0.17]
+    },
+    {
+      "label": "Private Credit Senior Pool",
+      "asset": "USDC",
+      "nav": 31700000,
+      "total_supply": 30900000,
+      "available_liquidity": 2100000,
+      "total_liquidity": 31700000,
+      "duration_years": 1.85,
+      "daily_nav_returns": [0.00018, -0.00035, 0.00021, -0.00018, 0.00012, -0.00028, 0.00016],
+      "holder_balances": [9000000, 7800000, 6200000, 3700000, 2500000, 1700000],
+      "mint_24h": 400000,
+      "burn_24h": 1800000,
+      "liquidity_ratio_history": [0.12, 0.11, 0.09, 0.08, 0.07, 0.06, 0.066]
+    },
+    {
+      "label": "Short Duration Credit Notes",
+      "asset": "USDC",
+      "nav": 18600000,
+      "total_supply": 18450000,
+      "available_liquidity": 4600000,
+      "total_liquidity": 18600000,
+      "duration_years": 0.95,
+      "daily_nav_returns": [0.00010, 0.00004, -0.00002, 0.00009, 0.00006, -0.00005, 0.00008],
+      "holder_balances": [4100000, 3900000, 3600000, 2800000, 2200000, 2000000],
+      "mint_24h": 250000,
+      "burn_24h": 420000,
+      "liquidity_ratio_history": [0.30, 0.29, 0.28, 0.27, 0.25, 0.24, 0.247]
+    },
+    {
+      "label": "Receivables Finance Pool",
+      "asset": "DAI",
+      "nav": 12400000,
+      "total_supply": 12100000,
+      "available_liquidity": 800000,
+      "total_liquidity": 12400000,
+      "duration_years": 1.25,
+      "daily_nav_returns": [0.00022, -0.00041, -0.00012, 0.00019, -0.00030, 0.00014, -0.00010],
+      "holder_balances": [5200000, 3100000, 1700000, 1200000, 800000, 400000],
+      "mint_24h": 150000,
+      "burn_24h": 950000,
+      "liquidity_ratio_history": [0.10, 0.09, 0.08, 0.07, 0.06, 0.055, 0.064]
+    },
+    {
+      "label": "Treasury Ladder Pool",
+      "asset": "USDT",
+      "nav": 26400000,
+      "total_supply": 26300000,
+      "available_liquidity": 7800000,
+      "total_liquidity": 26400000,
+      "duration_years": 0.33,
+      "daily_nav_returns": [0.00009, 0.00010, 0.00008, 0.00011, 0.00009, 0.00010, 0.00007],
+      "holder_balances": [6000000, 5900000, 5200000, 4100000, 3200000, 2000000],
+      "mint_24h": 880000,
+      "burn_24h": 220000,
+      "liquidity_ratio_history": [0.34, 0.33, 0.32, 0.31, 0.30, 0.29, 0.295]
+    }
+  ]
+}

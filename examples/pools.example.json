@@ -1,0 +1,14 @@
+{
+  "vaults": [
+    {
+      "label": "Example ERC-4626 Vault",
+      "address": "0x0000000000000000000000000000000000000001",
+      "asset": "USDC",
+      "decimals": 6,
+      "redeem_owner": "0x0000000000000000000000000000000000000002",
+      "duration_years": 0.5,
+      "synthetic_daily_nav_returns": [0.0001, 0.00005, -0.00008, 0.00012],
+      "synthetic_liquidity_ratio_history": [0.25, 0.24, 0.22, 0.23]
+    }
+  ]
+}
